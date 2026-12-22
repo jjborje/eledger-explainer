@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E-ledger explainer</title>
+<meta name="claude:search" content="A worked example of E-ledger carbon accounting drawn as T-accounts: E-assets tradable and nettable, E-liabilities, contra accounts for netting, a jurisdictional consumption E-ledger and the geological carbon equity account on the master ledger. Step through nine transactions, including a reversal of stored CO2, and see every debit and credit and the consolidated balance. Resembles a double-entry bookkeeping teaching diagram.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--card:light-dark(#ffffff,#20252a);--ink:light-dark(#0b0d0f,#eef1f3);--mute:light-dark(#4d565e,#9ba5ae);--line:light-dark(#c3cad0,#3a4249);--red:#e8251a;--soft:light-dark(#fde4e2,#3b1d1b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(22px,3vw,44px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;font-weight:600;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,4.2vw,48px);max-width:30ch}
+h2{font-size:clamp(24px,2.6vw,32px);margin-bottom:14px}
+.lede{max-width:70ch;margin:12px 0 0;color:var(--mute)}
+.top{display:grid;gap:18px;margin-top:22px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.top{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}}
+.steps{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+button{font:600 15px Inter,sans-serif;min-height:44px;min-width:44px;border-radius:22px;border:2px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer;padding:0 12px}
+button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button.idle{opacity:.45;border-style:dashed}
+button.idle[aria-pressed=true]{opacity:.7}
+tr.idle td{color:var(--mute);font-style:italic}
+button.nav{border-color:transparent;background:transparent;text-decoration:underline}
+.card{background:var(--card);border-radius:8px;padding:16px 18px}
+.card .k{font-size:13px;color:var(--mute);margin:0}
+.card h3{font-size:22px;margin:4px 0 8px}
+.card p{margin:0 0 10px}
+.jl{display:flex;gap:10px;font-size:15px;font-variant-numeric:tabular-nums;padding:3px 0;border-top:1px solid var(--line)}
+.jl b{width:2em;flex:none;color:var(--red)}
+.jl.cr{padding-left:2.2em}
+.jl span{flex:1}
+.jl em{font-style:normal;font-weight:600}
+.board{position:relative;display:grid;gap:14px;margin-top:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.board{grid-template-columns:minmax(0,1fr) minmax(0,1.75fr) minmax(0,1fr)}.L-geo{grid-column:1/-1}}
+.led{background:var(--card);border-radius:8px;padding:14px 14px 16px;position:relative;z-index:1}
+.led h3{font-size:20px}
+.led .sub{margin:2px 0 6px;font-size:14px;color:var(--mute)}
+.pos{background:var(--soft);border-radius:6px;padding:8px 10px;margin:4px 0 6px}
+.pos>p{margin:0 0 4px;font-size:13px;font-weight:600}
+.pos table{font-size:14px}
+.pos td{padding:2px 0;border:0}
+.pos tbody tr{cursor:auto}
+.pos tr.net td{border-top:1.5px solid var(--ink);font-weight:600;padding-top:3px}
+.pos table+table{margin-top:8px}
+.grps{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))}
+.grp>p{margin:8px 0 0;font-size:13px;font-weight:600;color:var(--mute)}
+.t{margin-top:8px}
+.t h4{font-size:14px;font-weight:600;margin:0}
+.t h4 em{font-style:normal;font-weight:400;color:var(--mute);font-size:13px}
+.dc{display:grid;grid-template-columns:1fr 1fr;font-size:13px;color:var(--mute);padding:0 6px}
+.dc span+span{text-align:right}
+.tb{display:grid;grid-template-columns:1fr 1fr;border-top:2px solid var(--ink);min-height:36px}
+.tb>div{padding:3px 4px}
+.tb>div:first-child{border-right:2px solid var(--ink)}
+.ent{display:flex;justify-content:space-between;gap:6px;font-size:14px;font-variant-numeric:tabular-nums;padding:1px 6px;border-radius:4px}
+.ent i{font-style:normal;color:var(--mute);font-size:13px}
+.ent.hot{background:var(--red);color:#fff}
+.ent.hot i{color:#fff}
+.bal{display:flex;justify-content:space-between;font-size:13px;border-top:1px solid var(--line);padding:2px 6px 0;color:var(--mute)}
+.bal b{color:var(--ink);font-variant-numeric:tabular-nums}
+.eq{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-top:14px;padding-top:12px;border-top:2px solid var(--ink)}
+.eq div{display:flex;flex-direction:column}
+.eq small{font-size:13px;color:var(--mute)}
+.eq strong{font:600 clamp(26px,3vw,36px)/1 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}
+.eq>span{font:600 26px "Inter Tight",sans-serif;color:var(--mute)}
+.eq p{flex-basis:100%;margin:4px 0 0;font-size:14px;color:var(--mute)}
+svg.wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;overflow:visible}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+.white{background:var(--card)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n{font-variant-numeric:tabular-nums;text-align:right}
+tbody tr{cursor:pointer}
+tbody tr.on{background:var(--soft)}
+.cols{display:grid;gap:22px 32px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));margin-top:28px}
+.cols h3{font-size:20px;margin-bottom:8px}
+.cols ul{margin:0;padding-left:18px}
+.cols li{margin-bottom:6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.seg button{border-radius:8px}
+#modeNote{margin:0 0 12px;font-size:14px;max-width:60ch}
+#modeNote b{color:var(--red)}
+[data-show][hidden]{display:none}
+.big{font:600 clamp(28px,3.4vw,40px)/1 "Inter Tight",sans-serif;color:var(--red)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<section class="band">
+<div class="wrap">
+<h1>E‑ledger explainer</h1>
+<p class="lede">How E-liabilities, E-assets, jurisdictional ledgers and the geological carbon equity connect through debits and credits, including what happens when stored CO₂ leaks. A worked example in tonnes of CO₂: an emitter, a removal developer, a country's consumption ledger and the Earth's geological carbon equity. Step through the nine transactions to see each debit and credit land in its T-account.</p>
+<div class="top">
+<div>
+<div class="seg" id="seg" role="group" aria-label="Accounting model"><button type="button" data-m="std">Standard: tradable + nettable</button><button type="button" data-m="net">Nettable only (not the standard)</button><button type="button" data-m="sim">Simplified (not the standard)</button></div>
+<p id="modeNote"></p>
+<div class="steps" id="steps" role="group" aria-label="Transaction steps"></div>
+<div class="steps" style="margin-top:6px"><button class="nav" id="prev" type="button">Previous</button><button class="nav" id="next" type="button">Next</button></div>
+<p class="note">Illustrative figures. Use the buttons or the left and right arrow keys.</p>
+</div>
+<div class="card" id="now" aria-live="polite"></div>
+</div>
+<div class="board" id="board"></div>
+</div>
+</section>
+
+<section class="band white">
+<div class="wrap">
+<h2>The full journal</h2>
+<div class="scroll">
+<table class="stack" id="jt">
+<thead><tr><th>Step</th><th>Event</th><th>Debit</th><th>Credit</th><th>t CO₂</th></tr></thead>
+<tbody></tbody>
+</table>
+</div>
+<div class="cols">
+<div>
+<h3>Normal balances</h3>
+<ul>
+<li>E-assets tradable and nettable carry debit balances.</li>
+<li>(E-assets netted) is a contra-asset with a credit balance.</li>
+<li>E-liabilities carry credit balances.</li>
+<li>(E-liabilities netted) is a contra-liability with a debit balance.</li>
+<li>The geological carbon equity (GCE) is debited when carbon leaves the geological store for the atmosphere and credited when it goes back in.</li>
+</ul>
+</div>
+<div>
+<h3>What the reversal shows</h3>
+<p class="big">10 t back on Steel Co.</p>
+<ul>
+<li data-show="std net">Netting is not settlement: the gross E-asset and E-liability stay on the ledger so that the netting can be undone.</li>
+<li data-show="std net">So Steel Co.'s gross E-liabilities stay at 40 t Cr after the reversal. The change shows in the contra account, (E-liabilities netted), which falls from 40 to 30 t Dr: net E-liabilities = 40 − 30 = 10 t.</li>
+<li data-show="std net">The 40 t gross that stays on Steel Co. after the sale in step 6 is exactly the part covered by netting; only the uncovered 60 t moved to Country X.</li>
+<li>Country X and its consumers keep the 60 t they received; the products are not restated.</li>
+<li>Steel Co. must now replace the coverage with new E-assets or carry the 10 t forward to future products. Step 9 shows the second route: that is how the leak reaches Country X, which ends with 100 t.</li>
+<li data-show="std">Removal Co.'s 10 t still undelivered stay tradable; they could not be used to net.</li>
+<li data-show="net sim">Removal Co.'s 10 t unsold are already stored and usable, so they could be sold or used to net.</li>
+<li data-show="sim">In the simplified version the leak is credited straight back to Steel Co.'s E-liabilities: 100 − 40 settled + 10 leaked = 70 t, against 60 t transferred out, so 10 t net after step 8. After step 9, E-liabilities and transferred out are both 70 t: everything Steel Co. was charged with has been passed on.</li>
+</ul>
+</div>
+<div>
+<h3>Simplifications</h3>
+<ul>
+<li>Opening balances are zero.</li>
+<li>Each tonne is really a series of mass-period units, one per storage year, and netting needs unbroken coverage for at least 1,000 years. Here the storage is assumed to give full coverage, so the years are collapsed.</li>
+<li>Steel Co.'s product columns (transferred-in, direct, capitalised, finished goods) are merged into one E-liabilities account.</li>
+<li>Removal Co.'s own operating E-liabilities are left out.</li>
+</ul>
+<p class="note">Based on Kaplan &amp; Ramanna, E-ledgers Carbon Accounting (2025), Table 1, and the E-asset proto-standard v1.2.5 (June 2026), which adds the tradable and nettable accounts and GCE subaccounts.</p>
+</div>
+</div>
+</div>
+</section>
+
+<script>
+{
+const L=[
+ {id:'rem',name:'Removal Co.',sub:'Removal developer, e.g. DACCS',g:[['E-assets',['rem_tr','rem_nt']]]},
+ {id:'stl',name:'Steel Co.',sub:'Emitter that buys removals',g:[['E-assets',['stl_tr','stl_nt','stl_an']],['E-liabilities',['stl_li','stl_ln','stl_lt']]]},
+ {id:'jur',name:'Country X',sub:'Jurisdictional consumption E-ledger',g:[['E-liabilities',['jur_li']]]},
+ {id:'geo',name:'Geological master ledger',sub:'The Earth as counterparty: geological carbon equity (GCE)',g:[['Equity',['geo_em','geo_tr','geo_nt']]]}
+];
+const A={
+ rem_tr:{n:'E-assets tradable'},rem_nt:{n:'E-assets nettable',m:'E-assets'},
+ stl_tr:{n:'E-assets tradable'},stl_nt:{n:'E-assets nettable',m:'E-assets'},stl_an:{n:'(E-assets netted)',x:'contra-asset'},
+ stl_li:{n:'E-liabilities'},stl_ln:{n:'(E-liabilities netted)',x:'contra-liability'},stl_lt:{n:'(E-liabilities transferred out)',x:'contra-liability'},
+ jur_li:{n:'E-liabilities'},
+ geo_em:{n:'GCE emissions'},geo_tr:{n:'GCE tradable subaccount'},geo_nt:{n:'GCE nettable subaccount',m:'GCE removals'}
+};
+const S_STD=[
+ {t:'Steel Co. generates 100 t of direct emissions',d:'The E-liability is recognised when the CO₂ is generated. Its counter-entry draws down the Earth’s geological carbon equity.',e:[['geo_em','stl_li',100]]},
+ {t:'Removal Co. recognises 50 t of expected removals',d:'The removal is probable and reasonably estimable, and Removal Co. holds a legal entitlement to it, so it becomes an E-asset tradable. It cannot net anything yet.',e:[['rem_tr','geo_tr',50]]},
+ {t:'Steel Co. buys 40 t of E-assets tradable',d:'A transfer between two entity ledgers. The master ledger does not change.',e:[['stl_tr','rem_tr',40]]},
+ {t:'The 40 t are removed and stored: reclassified to nettable',d:'The holder moves them from tradable to nettable, and the GCE moves the same quantity from its tradable to its nettable subaccount.',e:[['stl_nt','stl_tr',40],['geo_tr','geo_nt',40]]},
+ {t:'Steel Co. nets 40 t of its E-liabilities',d:'Nothing is deleted: two contra accounts offset the gross E-asset and E-liability. Netted E-assets can no longer be traded.',e:[['stl_ln','stl_an',40]]},
+ {t:'Steel Co. sells its output to consumers in Country X',d:'Only the net E-liability, 100 − 40 = 60 t, travels with the products. A final sale to consumers lands on the country’s consumption E-ledger.',e:[['stl_li','jur_li',60]]},
+ {t:'Consumers in Country X emit 30 t burning heating fuel',d:'Direct consumer emissions go on the jurisdiction’s E-ledger, against the GCE.',e:[['geo_em','jur_li',30]]},
+ {t:'Reversal: 10 t leak back out of storage',d:'The nettable E-asset is impaired against the GCE nettable subaccount. Because it had been netted, the netting is reversed too: the contra accounts shrink from 40 to 30 t. Gross E-liabilities stay at 40 t, but only 30 t are now covered, so 10 t of net E-liability reappears on Steel Co.',e:[['geo_nt','stl_nt',10],['stl_an','stl_ln',10]]},
+ {t:'Steel Co. passes the 10 t on with its next sales in Country X',d:'Steel Co. has no new removals to cover the leak, so it allocates the 10 t to its next products (on top of their own emissions, left out here). When they are sold, the 10 t land on Country X’s consumption E-ledger. The leak reaches the jurisdiction through the value chain, not by restating the earlier sale.',e:[['stl_li','jur_li',10]]}
+];
+const S_NET=[
+ S_STD[0],
+ {t:'Removal Co. removes and stores 50 t of CO₂',d:'With only one class, an E-asset can be recognised only once the CO₂ is actually stored. Removal Co. recognises the 50 t as E-assets against the GCE.',e:[['rem_nt','geo_nt',50]]},
+ {t:'Steel Co. buys 40 t of E-assets',d:'A transfer between two entity ledgers. The master ledger does not change. Removal Co. keeps 10 t.',e:[['stl_nt','rem_nt',40]]},
+ {t:'No reclassification needed',d:'The E-assets were usable for netting from the moment they were recognised, so there is nothing to move. No journal entry.',e:[]},
+ S_STD[4],S_STD[5],S_STD[6],
+ {t:'Reversal: 10 t leak back out of storage',d:'Same as in the standard: the E-asset is impaired against the GCE, and the netting is reversed for 10 t, so 10 t of net E-liability reappears on Steel Co.',e:[['geo_nt','stl_nt',10],['stl_an','stl_ln',10]]},
+ S_STD[8]
+];
+const S_SIM=[
+ S_STD[0],S_NET[1],S_NET[2],S_NET[3],
+ {t:'Steel Co. settles 40 t of E-liabilities with its E-assets',d:'One plain entry: the E-assets are credited down to zero and the E-liabilities are debited from 100 to 60 t. No contra accounts.',e:[['stl_li','stl_nt',40]]},
+ {t:S_STD[5].t,d:'Only the net E-liability, 60 t, travels with the products to Country X’s consumption E-ledger. Steel Co. does not reduce its E-liabilities account; it debits “E-liabilities transferred out”, so its ledger keeps a running record of what has left for the value chain.',e:[['stl_lt','jur_li',60]]},
+ S_STD[6],
+ {t:'Reversal: 10 t leak back out of storage',d:'The E-assets were used up at settlement, so there is nothing to impair. The leak is credited back to Steel Co.’s E-liabilities, against the GCE removals account, so 10 t of net E-liability reappears on Steel Co.',e:[['geo_nt','stl_li',10]]},
+ {t:'Steel Co. passes the 10 t on with its next sales in Country X',d:'Steel Co. has no new removals to cover the leak, so it allocates the 10 t to its next products (on top of their own emissions, left out here). When they are sold, the 10 t land on Country X’s consumption E-ledger. The leak reaches the jurisdiction through the value chain, not by restating the earlier sale. Here it goes to “E-liabilities transferred out”, like the sale in step 6.',e:[['stl_lt','jur_li',10]]}
+];
+const SETS={std:S_STD,net:S_NET,sim:S_SIM};
+const HIDE={std:new Set(['stl_lt']),net:new Set(['rem_tr','stl_tr','geo_tr','stl_lt']),sim:new Set(['rem_tr','stl_tr','geo_tr','stl_an','stl_ln'])};
+let mode='std',S=S_STD;
+const nm=id=>mode!=='std'&&A[id].m?A[id].m:A[id].n;
+const vis=ids=>ids.filter(id=>!HIDE[mode].has(id));
+const NOTE={std:'Follows the E-asset proto-standard v1.2.5: removals are first recognised as <em>tradable</em>, and only become <em>nettable</em> once the CO₂ is actually stored.',
+ net:'<b>Not the standard.</b> One E-asset class, recognised only once CO₂ is stored. Removal Co. books its 50 t when they are stored and sells 40 to Steel Co. Every step still balances, the reversal works the same way and the final position matches the standard. What you lose: step 4 has no entry, and removals can\'t be recognised, financed or traded before they are stored.',
+ sim:'<b>Not the standard.</b> Three accounts: E-assets, E-liabilities and <em>E-liabilities transferred out</em>. Settlement is a plain Dr E-liabilities / Cr E-assets, a leak is credited back to E-liabilities, and sales go to transferred out, so outflows to the value chain stay visible. Every step balances and the final position matches the standard.'};
+const ledOf=id=>L.find(l=>l.id===id.split('_')[0]);
+const sum=a=>a.reduce((t,x)=>t+x[1],0);
+const num=n=>(n<0?'−':'')+Math.abs(n);
+const side=n=>n===0?'0':Math.abs(n)+(n>0?' Dr':' Cr');
+let cur=S.length;
+const board=document.getElementById('board');
+
+function books(step){
+ const b={};for(const k in A)b[k]={d:[],c:[]};
+ S.slice(0,step).forEach((s,i)=>s.e.forEach(([d,c,v],j)=>{b[d].d.push([i+1,v,j]);b[c].c.push([i+1,v,j])}));
+ return b;
+}
+function tacc(id,b){
+ const a=b[id],n=sum(a.d)-sum(a.c);
+ const ent=(x,s)=>`<div class="ent${x[0]===cur?' hot':''}" id="e${x[0]}_${x[2]}_${s}"><i>${x[0]}</i><span>${x[1]}</span></div>`;
+ return `<div class="t"><h4>${nm(id)}${A[id].x?` <em>${A[id].x}</em>`:''}</h4><div class="dc"><span>Dr</span><span>Cr</span></div><div class="tb"><div>${a.d.map(x=>ent(x,'d')).join('')}</div><div>${a.c.map(x=>ent(x,'c')).join('')}</div></div><div class="bal"><span>Balance</span><b>${side(n)}</b></div></div>`;
+}
+function render(){
+ const b=books(cur),v=id=>sum(b[id].d)-sum(b[id].c);
+ const grpNet=(l,name)=>{const g=l.g.find(x=>x[0]===name);return g?vis(g[1]).reduce((t,id)=>t+v(id),0):null};
+ let TA=0,TL=0;
+ board.innerHTML=L.map(l=>{
+  let head='';
+  if(l.id==='geo'){
+   const gce=-grpNet(l,'Equity');
+   head=`<div class="eq"><div><small>Net E-assets, all ledgers</small><strong>${num(TA)}</strong></div><span>=</span><div><small>Net E-liabilities, all ledgers</small><strong>${num(TL)}</strong></div><span>+</span><div><small>Geological carbon equity</small><strong>${num(gce)}</strong></div><p>The master ledger consolidates every entity and jurisdictional E-ledger, so assets = liabilities + equity holds after every step.</p></div>`;
+  }else{
+   const a=grpNet(l,'E-assets'),li=grpNet(l,'E-liabilities');
+   if(a!==null)TA+=a; if(li!==null)TL+=-li;
+   const tbl=l.g.map(([gn,ids])=>{const sg=gn==='E-assets'?1:-1;
+    const rows=vis(ids).map(id=>`<tr><td>${nm(id)}</td><td class="n">${num(sg*v(id))}</td></tr>`).join('');
+    const net=vis(ids).reduce((t,id)=>t+sg*v(id),0);
+    return `<table><tbody>${rows}<tr class="net"><td>Net ${gn}</td><td class="n">${num(net)}</td></tr></tbody></table>`}).join('');
+   head=`<div class="pos"><p>${cur===0?'Opening position':'Position after step '+cur} (t CO₂)</p>${tbl}</div>`;
+  }
+  const grps=`<div class="grps">${l.g.map(([gn,ids])=>`<div class="grp"><p>${gn}</p>${vis(ids).map(id=>tacc(id,b)).join('')}</div>`).join('')}</div>`;
+  return `<div class="led L-${l.id}"><h3>${l.name}</h3><p class="sub">${l.sub}</p>${l.id==='geo'?'':head}${l.id==='geo'?`<div class="grps" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))">${vis(l.g[0][1]).map(id=>tacc(id,b)).join('')}</div>`+head:grps}</div>`;
+ }).join('')+'<svg class="wires" id="wires" aria-hidden="true"></svg>';
+ const s=S[cur-1];
+ document.getElementById('now').innerHTML=cur===0
+  ?`<p class="k">Opening</p><h3>All accounts start at zero</h3><p>Step through the nine transactions to build up the ledgers.</p>`
+  :`<p class="k">Step ${cur} of ${S.length}</p><h3>${s.t}</h3><p>${s.d}</p>${s.e.length?s.e.map(([d,c,val])=>`<div class="jl"><b>Dr</b><span>${ledOf(d).name} · ${nm(d)}</span><em>${val}</em></div><div class="jl cr"><b>Cr</b><span>${ledOf(c).name} · ${nm(c)}</span><em>${val}</em></div>`).join(''):'<div class="jl"><span>No journal entry</span></div>'}`;
+ document.querySelectorAll('#steps button').forEach(x=>{const n=+x.dataset.s,idle=n>0&&!S[n-1].e.length;x.setAttribute('aria-pressed',String(n===cur));x.classList.toggle('idle',idle);x.title=idle?'No journal entry in this version':''});
+ document.querySelectorAll('#jt tbody tr').forEach(r=>r.classList.toggle('on',+r.dataset.s===cur));
+ requestAnimationFrame(wires);
+}
+function wires(){
+ const svg=document.getElementById('wires');if(!svg||cur===0)return;
+ const o=board.getBoundingClientRect();let h='';
+ S[cur-1].e.forEach((p,j)=>{
+  const d=document.getElementById(`e${cur}_${j}_d`),c=document.getElementById(`e${cur}_${j}_c`);if(!d||!c)return;
+  const a=d.getBoundingClientRect(),z=c.getBoundingClientRect();
+  const x1=a.left+a.width/2-o.left,y1=a.top+a.height/2-o.top,x2=z.left+z.width/2-o.left,y2=z.top+z.height/2-o.top;
+  const bend=Math.max(40,Math.abs(x2-x1)*0.25);
+  h+=`<path d="M${x1},${y1} C${x1},${y1-bend} ${x2},${y2-bend} ${x2},${y2}" fill="none" stroke="var(--red)" stroke-width="2.5" stroke-dasharray="6 4"/><circle cx="${x1}" cy="${y1}" r="5" fill="var(--red)"/><circle cx="${x2}" cy="${y2}" r="5" fill="var(--red)"/>`;
+ });
+ svg.innerHTML=h;
+}
+document.getElementById('steps').innerHTML=['Opening',...S.map((_,i)=>String(i+1))].map((t,i)=>`<button type="button" data-s="${i}" aria-pressed="false">${t}</button>`).join('');
+const journal=()=>{document.querySelector('#jt tbody').innerHTML=S.map((s,i)=>s.e.length?s.e.map(([d,c,v],j)=>`<tr data-s="${i+1}"><td>${j?'':i+1}</td><td>${j?'':s.t}</td><td>${ledOf(d).name} · ${nm(d)}</td><td>${ledOf(c).name} · ${nm(c)}</td><td class="n">${v}</td></tr>`).join(''):`<tr class="idle" data-s="${i+1}"><td>${i+1}</td><td>${s.t}</td><td>No entry</td><td></td><td class="n"></td></tr>`).join('')};
+const setMode=m=>{mode=SETS[m]?m:'std';S=SETS[mode];document.documentElement.dataset.mode=mode;document.querySelectorAll('[data-show]').forEach(x=>x.hidden=!x.dataset.show.split(' ').includes(mode));document.getElementById('modeNote').innerHTML=NOTE[mode];document.querySelectorAll('#seg button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.m===mode)));journal()};
+document.getElementById('seg').addEventListener('click',e=>{const t=e.target.closest('button');if(t){setMode(t.dataset.m);render()}});
+const go=n=>{cur=Math.max(0,Math.min(S.length,n));render()};
+document.getElementById('steps').addEventListener('click',e=>{const t=e.target.closest('button');if(t)go(+t.dataset.s)});
+document.querySelector('#jt tbody').addEventListener('click',e=>{const r=e.target.closest('tr');if(r){go(+r.dataset.s);board.scrollIntoView({behavior:'smooth',block:'start'})}});
+const move=d=>{let n=cur+d;while(n>0&&n<=S.length&&!S[n-1].e.length)n+=d;go(n)};
+document.getElementById('prev').addEventListener('click',()=>move(-1));
+document.getElementById('next').addEventListener('click',()=>move(1));
+addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select'))return;if(e.key==='ArrowLeft')move(-1);if(e.key==='ArrowRight')move(1)});
+const ro=new ResizeObserver(()=>wires());ro.observe(board);
+window.claude?.hot?.snapshot?.(()=>({s:cur,m:mode}));
+const start=d=>{setMode(d?.m);cur=Number.isInteger(d?.s)?d.s:S.length;render()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E-ledger explainer: what it adds to the standard</title>
+<meta name="claude:search" content="Notes on the E-ledger explainer: where it fills gaps in the E-liability and E-asset proto-standards (GCE emissions label, netted amounts staying with the netting entity, passing leaked tonnes down the value chain, simplifications), and two non-standard variants: Nettable only, without the tradable class, and Simplified, without contra accounts but with an E-liabilities transferred out account. Resembles a methodology note or appendix.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--card:light-dark(#ffffff,#20252a);--ink:light-dark(#0b0d0f,#eef1f3);--mute:light-dark(#4d565e,#9ba5ae);--line:light-dark(#c3cad0,#3a4249);--red:#e8251a;--soft:light-dark(#fde4e2,#3b1d1b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.white{background:var(--card)}
+.wrap{max-width:860px;margin:0 auto}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;font-weight:600;line-height:1.08;margin:0}
+h1{font-size:clamp(30px,4.2vw,46px);max-width:24ch}
+h2{font-size:clamp(23px,2.6vw,30px);margin-bottom:6px}
+h3{font-size:19px;margin:22px 0 6px}
+.k{font-size:13px;font-weight:600;color:var(--red);margin:0 0 6px;text-transform:uppercase;letter-spacing:.06em}
+.lede{max-width:66ch;margin:14px 0 0;color:var(--mute)}
+a{color:var(--ink);text-decoration-color:var(--red);text-decoration-thickness:2px;text-underline-offset:3px}
+a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.cta{display:inline-flex;align-items:center;min-height:44px;margin-top:18px;padding:0 18px;border-radius:22px;background:var(--red);color:#fff;text-decoration:none;font-weight:600}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:12px;background:var(--soft);color:var(--ink);margin-left:6px;vertical-align:middle}
+.intro{color:var(--mute);max-width:66ch;margin:4px 0 0}
+ul{padding-left:20px;margin:8px 0 0}
+li{margin-bottom:10px}
+li b{font-weight:600}
+.lost{border-left:4px solid var(--red);padding:4px 0 4px 14px;margin-top:16px}
+.lost p{margin:0 0 4px;font-weight:600}
+.lost ul{margin:0}
+code{font:14px ui-monospace,Consolas,monospace;background:var(--soft);padding:1px 5px;border-radius:4px}
+.scroll{overflow-x:auto;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+tbody th{color:var(--ink);font-size:15px}
+.eq{font:600 clamp(22px,2.6vw,30px)/1.2 "Inter Tight",sans-serif;margin:10px 0 0;font-variant-numeric:tabular-nums}
+.src{font-size:14px;color:var(--mute);margin-top:22px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td,.stack tbody th{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before,.stack tbody th::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:400}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l]),.stack tbody th:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<section class="band">
+<div class="wrap">
+<p class="k">Notes to the E-ledger explainer</p>
+<h1>What the explainer adds to the standard</h1>
+<p class="lede">The E-ledger explainer is based on the E-liability proto-standard (v2, September 2025), the E-asset proto-standard (v1.2.5, June 2026) and Kaplan &amp; Ramanna's papers on E-ledgers (2025, 2026). Where those documents are silent or general, the explainer fills the gaps as described below. It also offers two variants that deliberately depart from the standard.</p>
+<p class="intro" style="margin-top:16px">The interactive explainer is in the <b>Explainer</b> tab above.</p>
+</div>
+</section>
+
+<section class="band white">
+<div class="wrap">
+<h2>1. Additions and interpretations in the Standard version</h2>
+<p class="intro">These follow the standard's logic but are not written out in it.</p>
+
+<h3>GCE emissions column</h3>
+<p>The E-asset standard names only two subaccounts of geological carbon equity (GCE): “tradable” and “nettable”. The E-liability standard just says direct emissions are debited to “the GCE account”. The separate <b>GCE emissions</b> column is our label, used to keep emissions apart from removals in the picture.</p>
+
+<h3>Netted amounts stay with the netting entity</h3>
+<p>When Steel Co. sells its products, only the net E-liability (100 − 40 = 60 t) is transferred to Country X. The gross 40 t and the matching contra account stay on Steel Co.'s books. The standards do not spell out how netted amounts are treated when products are sold. We chose this so that a later reversal has a netting entry to undo.</p>
+
+<h3>The leaked tonnes pass down the value chain (step 9)</h3>
+<p>The E-asset standard says that if a netted E-asset is impaired, the netting is reversed and the E-liability reappears on the entity that did the netting. It does not say what happens next. We show Steel Co. allocating the 10 t to its next products and transferring them to Country X when it sells those products. This applies the E-liability standard's general rules on allocation to outputs and transfer on sale. Earlier sales are not restated.</p>
+
+<h3>Simplifications</h3>
+<ul>
+<li>Opening balances are zero.</li>
+<li>Mass-period units (one unit per storage year, with at least 1,000 years of coverage required for netting) are collapsed into a single figure.</li>
+<li>Steel Co.'s product-level E-liability accounts are merged into one account.</li>
+<li>Removal Co.'s own operating emissions are left out.</li>
+<li>The GCE is a single account and is not split into rock, soil, ocean and forest stores.</li>
+<li>All of Steel Co.'s sales go to consumers in Country X.</li>
+</ul>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+<h2>2. Variant “Nettable only” <span class="tag">Departs from the standard</span></h2>
+<ul>
+<li>The <b>tradable class of E-asset is removed</b>. A removal is recognised as an E-asset only once the CO₂ is actually stored, and it can then be used for netting straight away.</li>
+<li>No reclassification is needed, so <b>step 4 has no entry</b>.</li>
+</ul>
+<div class="lost">
+<p>What is lost</p>
+<ul><li>Removals cannot be recognised, financed or traded on the E-ledger before they are stored.</li></ul>
+</div>
+</div>
+</section>
+
+<section class="band white">
+<div class="wrap">
+<h2>3. Variant “Simplified” <span class="tag">Departs from the standard</span></h2>
+<ul>
+<li><b>No tradable class</b>, as in Nettable only.</li>
+<li><b>No contra accounts</b> for netting. Settlement is a plain <code>Dr E-liabilities / Cr E-assets</code>. A leak is credited straight back to the netting entity's E-liabilities, against the GCE.</li>
+<li><b>A new account, “(E-liabilities transferred out)”.</b> Sales to the value chain are debited here instead of to E-liabilities. This gives a running total of what has been passed on. It is not a named account in the standard, but it matches the E-liability standard's requirement that an E-ledger show the “emissions transferred out to other entities' E-ledgers” for the period.</li>
+</ul>
+<div class="lost">
+<p>What is lost</p>
+<ul>
+<li>Gross emissions and the removals used no longer show as balances; they can only be found in the transaction history.</li>
+<li>A leak is no longer tied to a specific netting entry.</li>
+<li>Year-by-year coverage, where netting can lapse for some storage years and not others, cannot be shown.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+<h2>The three versions side by side</h2>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Feature</th><th>Standard</th><th>Nettable only</th><th>Simplified</th></tr></thead>
+<tbody>
+<tr><th>E-asset classes</th><td>Tradable and nettable</td><td>One</td><td>One</td></tr>
+<tr><th>Recognised when</th><td>Removal is probable and entitled</td><td>CO₂ is stored</td><td>CO₂ is stored</td></tr>
+<tr><th>Netting recorded in</th><td>Contra accounts</td><td>Contra accounts</td><td>Directly against E-liabilities and E-assets</td></tr>
+<tr><th>Leak booked as</th><td>Impairment plus reversal of netting</td><td>Impairment plus reversal of netting</td><td>Credit back to E-liabilities</td></tr>
+<tr><th>Sales recorded in</th><td>E-liabilities</td><td>E-liabilities</td><td>E-liabilities transferred out</td></tr>
+<tr><th>Steel Co. accounts</th><td>5</td><td>4</td><td>3</td></tr>
+</tbody>
+</table>
+</div>
+<p>All three versions balance after every step, and their master ledgers end in the same place:</p>
+<p class="eq">Net E-assets 10 = net E-liabilities 100 + GCE (−90)</p>
+<p class="src">Sources: E-liability proto-standard v2 (SSRN, September 2025); E-asset proto-standard v1.2.5 (June 2026), journal entries pp. 26–28; Kaplan &amp; Ramanna, E-ledgers carbon accounting (2025, Table 1; 2026).</p>
+</div>
+</section>
+
+</body>
+</html>

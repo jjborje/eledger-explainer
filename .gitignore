@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+.streamlit/secrets.toml
+# local notes with folder paths, not for the public repo
+CLAUDE.md
